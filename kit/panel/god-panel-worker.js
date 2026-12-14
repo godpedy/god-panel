@@ -2895,6 +2895,50 @@ tbody tr:hover{background:color-mix(in srgb,var(--blue) 7%,transparent)}
             <button class="btn sm" id="btn-save-addresses">ذخیره آی‌پی‌ها</button>
             <span class="mut" id="savea-msg"></span>
           </div>
+<div style="margin-top:16px;padding-top:13px;border-top:1px dashed var(--line)">
+            <label style="display:flex;align-items:center;gap:7px"><svg class="icn" style="width:15px;height:15px;color:var(--accHi)"><use href="#i-zap"/></svg>اسکنر آی‌پی تمیز — با اینترنت خودت</label>
+            <div class="lg" style="margin-top:4px">اسکن داخل مرورگرِ تو اجرا می‌شود (نه روی سرور): از مخزن رنج‌های رسمی IPv4 کلادفلر نمونه‌گیری می‌شود و هر آی‌پی با اتصال واقعی TLS روی پورت ۴۴۳ از نت خودت سنجیده می‌شود؛ سریع‌ترین‌ها بالای جدول می‌آیند. تیک بزن و مستقیم به «آی‌پی‌های دلخواه» اضافه کن — هر آی‌پی یک لینک اضافه در اشتراک می‌سازد (افزوده‌ها انتهای لیست می‌روند؛ سقف ۳۰).</div>
+            <label style="margin-top:11px;display:block">منبع اسکن</label>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <select id="scan-mode" style="color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:transparent;font-size:12.5px;min-width:210px">
+                <option value="list" selected>انتخاب از لیست رنج‌ها</option>
+                <option value="custom">رنج دلخواه</option>
+                <option value="random">رندوم از کل رنج‌های کلادفلر</option>
+              </select>
+              <button class="btn ghost sm" id="btn-scan-rf" type="button">بازکردن فهرست رنج‌ها</button>
+            </div>
+            <div id="scan-rlist" style="display:none;margin-top:9px;border:1px solid var(--line);border-radius:12px;padding:11px 13px;max-height:230px;overflow:auto"></div>
+            <div id="scan-wcustom" style="display:none;margin-top:9px">
+              <input id="scan-ranges" placeholder="رنج دلخواه: 104.16.0.0/24, 172.64.0.0/13" dir="ltr" style="width:100%">
+            </div>
+            <div id="scan-wrandom" style="display:none;margin-top:9px" class="lg">برای هر کاندید، به‌صورت تصادفی یکی از ۱۵ رنج رسمی کلادفلر انتخاب و یک آی‌پی داخلش نمونه‌گیری می‌شود.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:9px">
+              <select id="scan-n" dir="ltr" style="color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:transparent;font-size:12.5px;max-width:150px">
+                <option value="200">200 کاندید</option>
+                <option value="500" selected>500 کاندید</option>
+                <option value="1000">1000 کاندید</option>
+                <option value="custom">دلخواه…</option>
+              </select>
+              <input id="scan-nc" type="number" min="1" max="20000" placeholder="تعداد دلخواه (۱ تا ۲۰۰۰۰)" dir="ltr" style="display:none;width:200px">
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:9px">
+              <button class="btn sm" id="btn-scan-start">شروع اسکن</button>
+              <button class="btn ghost sm" id="btn-scan-stop" style="display:none">توقف</button>
+              <span class="mut" id="scan-msg"></span>
+            </div>
+            <div id="scan-barw" style="display:none;margin-top:9px;height:6px;background:var(--line);border-radius:99px;overflow:hidden"><div id="scan-bar" style="height:100%;width:0%;background:var(--acc);border-radius:99px;transition:width .15s"></div></div>
+            <div id="scan-head" class="mut" style="margin-top:7px;direction:ltr;text-align:right"></div>
+            <div id="scan-selbar" style="display:none;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+              <button class="btn ghost sm" id="btn-scan-selall" type="button">انتخاب همه</button>
+              <button class="btn ghost sm" id="btn-scan-selnone" type="button">انتخاب هیچ</button>
+              <button class="btn ghost sm" id="btn-scan-selinv" type="button">برعکس</button>
+            </div>
+            <div id="scan-res" style="margin-top:6px;max-height:260px;overflow:auto"></div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap">
+              <button class="btn sm" id="btn-scan-add" style="display:none">افزودن انتخاب‌شده‌ها به آی‌پی‌های دلخواه</button>
+              <button class="btn ghost sm" id="btn-scan-copy" style="display:none">کپی انتخاب‌شده‌ها</button>
+            </div>
+          </div>
           <label style="margin-top:14px;display:block">تست اتصال</label>
           <div style="display:flex;gap:8px;align-items:center">
             <input id="set-testip" placeholder="تست ${_k(247)} (host:port)" dir="ltr" style="max-width:210px">
@@ -4273,6 +4317,237 @@ tbody tr:hover{background:color-mix(in srgb,var(--blue) 7%,transparent)}
     if (!document.hidden && S.session) loadUsers();
   });
 
+
+  /* ---------- اسکنر آی‌پی تمیز کلادفلر — اجرا با اینترنت خود ادمین (سمت مرورگر) ---------- */
+  (function () {
+    try {
+      var CF_R = ['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22'];
+      var NL = String.fromCharCode(10);
+      var TO = 2500, POOL = 64;
+      var RES = [], BUSY = false, STOP = false;
+      function i2n(ip) {
+        var p = ip.split('.'); if (p.length !== 4) return NaN;
+        var n = 0;
+        for (var i = 0; i < 4; i++) { var v = parseInt(p[i], 10); if (isNaN(v) || v < 0 || v > 255) return NaN; n = n * 256 + v; }
+        return n;
+      }
+      function n2ip(n) {
+        return [Math.floor(n / 16777216) % 256, Math.floor(n / 65536) % 256, Math.floor(n / 256) % 256, n % 256].join('.');
+      }
+      function sizeOf(cidr) {
+        var p = String(cidr).split('/');
+        if (p.length !== 2) return 0;
+        var base = i2n(p[0].trim()), bits = parseInt(p[1], 10);
+        if (isNaN(base) || !(bits >= 8 && bits <= 32)) return 0;
+        return Math.pow(2, 32 - bits);
+      }
+      function pickFrom(cidr) {
+        var p = cidr.split('/');
+        var base = i2n(p[0].trim()), bits = parseInt(p[1], 10);
+        if (isNaN(base) || !(bits >= 8 && bits <= 32)) return null;
+        var size = Math.pow(2, 32 - bits);
+        return n2ip((base + Math.floor(Math.random() * size)) % 4294967296);
+      }
+      function buildCandidates() {
+        var mode = $('scan-mode').value, total = getCandidateCount();
+        var out = [], seen = {};
+        if (mode === 'custom') {
+          var ri = ($('scan-ranges').value || '').trim();
+          if (!ri) return { err: 'رنج دلخواه خالی است' };
+          var cidrs = ri.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+          for (var i = 0; i < cidrs.length; i++) {
+            var p = cidrs[i].split('/');
+            if (p.length !== 2 || isNaN(i2n(p[0])) || !(parseInt(p[1], 10) >= 8 && parseInt(p[1], 10) <= 32)) return { err: 'فرمت رنج درست نیست — مثال: 104.16.0.0/24' };
+          }
+          var per = Math.max(1, Math.floor(total / cidrs.length));
+          for (var c = 0; c < cidrs.length && out.length < total; c++) {
+            for (var k = 0; k < per && out.length < total; k++) {
+              var ip = pickFrom(cidrs[c]);
+              if (ip && !seen[ip]) { seen[ip] = 1; out.push(ip); }
+            }
+          }
+        } else if (mode === 'random') {
+          for (var i2 = 0; i2 < total; i2++) {
+            var rr = CF_R[Math.floor(Math.random() * CF_R.length)];
+            var ip2 = pickFrom(rr);
+            if (ip2 && !seen[ip2]) { seen[ip2] = 1; out.push(ip2); }
+          }
+        } else {
+          var chosen = [];
+          var cks = document.querySelectorAll('.scan-rk');
+          for (var j = 0; j < cks.length; j++) if (cks[j].checked) chosen.push(cks[j].value);
+          if (!chosen.length) return { err: 'حداقل یک رنج از لیست را انتخاب کن' };
+          var per2 = Math.max(1, Math.floor(total / chosen.length));
+          for (var c2 = 0; c2 < chosen.length && out.length < total; c2++) {
+            for (var k2 = 0; k2 < per2 && out.length < total; k2++) {
+              var ip3 = pickFrom(chosen[c2]);
+              if (ip3 && !seen[ip3]) { seen[ip3] = 1; out.push(ip3); }
+            }
+          }
+        }
+        return { ips: out };
+      }
+      function getCandidateCount() {
+        var v = $('scan-n').value;
+        if (v === 'custom') {
+          var c = parseInt($('scan-nc').value, 10) || 0;
+          return Math.max(1, Math.min(20000, c));
+        }
+        return parseInt(v, 10) || 500;
+      }
+      function renderRangeList() {
+        var box = $('scan-rlist'); if (!box) return;
+        var html = '<label style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><input type="checkbox" id="scan-rall" checked><span class="mut">همهٔ رنج‌های رسمی کلادفلر</span></label>';
+        for (var i = 0; i < CF_R.length; i++) {
+          var cid = CF_R[i];
+          var sz = sizeOf(cid);
+          var sztxt = sz >= 1048576 ? Math.round(sz / 1048576) + 'M آدرس' : Math.round(sz / 1024) + 'K آدرس';
+          html += '<label style="display:flex;align-items:center;gap:8px;padding:3px 2px;cursor:pointer"><input type="checkbox" class="scan-rk" value="' + cid + '" checked><span dir="ltr" style="font-size:12.5px">' + cid + '</span><span dir="ltr" class="mut" style="font-size:11px">' + sztxt + '</span></label>';
+        }
+        box.innerHTML = html;
+        $('scan-rall').onchange = function () {
+          var cks = document.querySelectorAll('.scan-rk');
+          for (var i = 0; i < cks.length; i++) cks[i].checked = this.checked;
+        };
+      }
+      function syncMode() {
+        var m = $('scan-mode').value;
+        $('scan-rlist').style.display = m === 'list' ? '' : 'none';
+        $('scan-wcustom').style.display = m === 'custom' ? '' : 'none';
+        $('scan-wrandom').style.display = m === 'random' ? '' : 'none';
+        $('scan-nc').style.display = $('scan-n').value === 'custom' ? '' : 'none';
+      }
+      function testIp(ip) {
+        var t0 = Date.now();
+        return new Promise(function (res) {
+          var fin = false, ctl = null;
+          try { ctl = new AbortController(); } catch (e) { ctl = null; }
+          var tm = setTimeout(function () { if (!fin) { fin = true; res({ ip: ip, alive: false, ms: TO }); } }, TO);
+          var opts = { mode: 'no-cors', cache: 'no-store' };
+          if (ctl) opts.signal = ctl.signal;
+          fetch('https://' + ip + '/cdn-cgi/trace', opts).then(function () {
+            if (!fin) { fin = true; clearTimeout(tm); res({ ip: ip, alive: true, ms: Date.now() - t0 }); }
+          }).catch(function () {
+            if (!fin) { fin = true; clearTimeout(tm); var ms = Date.now() - t0; res({ ip: ip, alive: ms < TO - 100, ms: ms }); }
+          });
+        });
+      }
+      function runPool(items, limit, fn, one) {
+        return new Promise(function (done) {
+          var idx = 0, act = 0;
+          function nxt() {
+            while (act < limit && idx < items.length) {
+              var it = items[idx++]; act++;
+              fn(it).then(function (r) { act--; one(r); nxt(); });
+            }
+            if (!act && idx >= items.length) done();
+          }
+          nxt();
+        });
+      }
+      function goodList() {
+        return RES.filter(function (r) { return r.alive; }).sort(function (a, b) { return a.ms - b.ms; }).slice(0, 20);
+      }
+      function render() {
+        var box = $('scan-res'); if (!box) return;
+        var good = goodList(), html = '';
+        for (var i = 0; i < good.length; i++) {
+          var r = good[i];
+          html += '<label style="display:flex;align-items:center;gap:8px;padding:4px 2px;border-bottom:1px solid var(--line);cursor:pointer"><input type="checkbox" class="scan-ck" value="' + r.ip + '" checked><span dir="ltr" style="font-size:12.5px">' + r.ip + '</span><span class="mut" dir="ltr">' + r.ms + 'ms</span></label>';
+        }
+        box.innerHTML = html || '<div class="mut">آی‌پی پاسخگویی پیدا نشد — رنج دیگر را امتحان کن</div>';
+      }
+      function selIps() {
+        var out = [], cks = document.querySelectorAll('.scan-ck');
+        for (var i = 0; i < cks.length; i++) if (cks[i].checked) out.push(cks[i].value);
+        return out;
+      }
+      function toastSafe(m) { try { toast(m); } catch (e) { try { $('scan-msg').textContent = m; } catch (e2) {} } }
+      function setAllChecks(v) {
+        var cks = document.querySelectorAll('.scan-ck');
+        for (var i = 0; i < cks.length; i++) cks[i].checked = v;
+      }
+      $('btn-scan-selall').onclick = function () { setAllChecks(true); };
+      $('btn-scan-selnone').onclick = function () { setAllChecks(false); };
+      $('btn-scan-selinv').onclick = function () {
+        var cks = document.querySelectorAll('.scan-ck');
+        for (var i = 0; i < cks.length; i++) cks[i].checked = !cks[i].checked;
+      };
+      $('btn-scan-rf').onclick = function () {
+        var b = $('scan-rlist');
+        var open = b.style.display === 'none';
+        b.style.display = open ? '' : 'none';
+        this.textContent = open ? 'بستن فهرست رنج‌ها' : 'بازکردن فهرست رنج‌ها';
+      };
+      $('scan-mode').onchange = syncMode;
+      $('scan-n').onchange = syncMode;
+      $('btn-scan-start').onclick = function () {
+        if (BUSY) return;
+        var cand = buildCandidates();
+        if (cand.err) { $('scan-msg').textContent = cand.err; return; }
+        var ips = cand.ips;
+        if (!ips.length) { $('scan-msg').textContent = 'کاندیدی ساخته نشد'; return; }
+        BUSY = true; STOP = false; RES = [];
+        $('btn-scan-start').disabled = true;
+        $('btn-scan-stop').style.display = '';
+        $('scan-barw').style.display = '';
+        $('scan-msg').textContent = '';
+        $('scan-res').innerHTML = '';
+        $('scan-head').textContent = '';
+        $('scan-selbar').style.display = 'none';
+        $('btn-scan-add').style.display = 'none';
+        $('btn-scan-copy').style.display = 'none';
+        var t0 = Date.now();
+        runPool(ips, POOL, function (ip) {
+          return STOP ? Promise.resolve({ ip: ip, alive: false, skip: true }) : testIp(ip);
+        }, function (r) {
+          if (!r.skip) RES.push(r);
+          var alive = 0; for (var i = 0; i < RES.length; i++) if (RES[i].alive) alive++;
+          $('scan-bar').style.width = Math.round(RES.length * 100 / ips.length) + '%';
+          $('scan-head').textContent = 'اسکن ' + RES.length + ' از ' + ips.length + ' — پاسخگو: ' + alive;
+        }).then(function () {
+          BUSY = false;
+          $('btn-scan-start').disabled = false;
+          $('btn-scan-stop').style.display = 'none';
+          render();
+          var alive = 0; for (var i = 0; i < RES.length; i++) if (RES[i].alive) alive++;
+          var secs = Math.round((Date.now() - t0) / 100) / 10;
+          $('scan-msg').textContent = 'تمام شد در ' + secs + ' ثانیه — پاسخگو: ' + alive + ' از ' + ips.length;
+          if (alive) { $('btn-scan-add').style.display = ''; $('btn-scan-copy').style.display = ''; $('scan-selbar').style.display = 'flex'; }
+        });
+      };
+      $('btn-scan-stop').onclick = function () { STOP = true; toastSafe('در حال توقف…'); };
+      $('btn-scan-add').onclick = function () {
+        var sel = selIps();
+        if (!sel.length) { toastSafe('چیزی انتخاب نشده'); return; }
+        var cur = (edAddr && edAddr.get ? edAddr.get() : ((S.session && S.session.settings && S.session.settings.addresses) || []));
+        var merged = cur.slice(), added = 0;
+        for (var i = 0; i < sel.length; i++) if (merged.indexOf(sel[i]) < 0) { merged.push(sel[i]); added++; }
+        var over = '';
+        if (merged.length > 30) { merged = merged.slice(0, 30); over = ' — سقف ۳۰، موارد اضافی حذف شدند'; }
+        /* مسیر رسمی پنل: ادیتور آی‌پی‌های دلخواه + دکمهٔ ذخیرهٔ همان بخش (POST /api/settings {addresses} + سینک نودها) */
+        edAddr.set(merged);
+        $('btn-save-addresses').click();
+        $('scan-msg').textContent = added + ' آی‌پی به آی‌پی‌های دلخواه اضافه شد' + over;
+        render();
+      };
+      $('btn-scan-copy').onclick = function () {
+        var sel = selIps();
+        if (!sel.length) { toastSafe('چیزی انتخاب نشده'); return; }
+        var txt = sel.join(NL);
+        function fb() {
+          var ta = document.createElement('textarea'); ta.value = txt;
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); toastSafe(sel.length + ' آی‌پی کپی شد'); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toastSafe(sel.length + ' آی‌پی کپی شد'); }, fb);
+        else fb();
+      };
+      renderRangeList();
+      syncMode();
+    } catch (e) {}
+  })();
   initRipple();
   tickClock();
   boot();
