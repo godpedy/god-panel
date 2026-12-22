@@ -1,8 +1,5 @@
 {
-  "version": "1.1.0",
-  "changes": [
-    "افزودن اعلان نسخهٔ جدید در پنل مدیریت",
-    "افزودن بررسی دستی به‌روزرسانی و لینک نصاب"
-  ],
+  "version": "1.0.0",
+  "changes": [],
   "installer": "https://god-installer.pedy-h1.workers.dev/"
 }
